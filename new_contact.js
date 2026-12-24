@@ -1,9 +1,8 @@
-// The form is loaded later by fetch, so listen on the document
 document.addEventListener('submit', function (event) {
     if (event.target.id !== 'contact-form') {
         return;
     }
-    event.preventDefault();               // stop the page refreshing
+    event.preventDefault();               
 
     var form = event.target;
     var message = document.querySelector('#message');

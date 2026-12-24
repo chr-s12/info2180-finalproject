@@ -25,7 +25,6 @@ if ($value !== null) {
 $stmt->execute();
 $contacts = $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 
-// Escape text before printing it into HTML
 function e($text) {
     return htmlspecialchars((string) $text, ENT_QUOTES, 'UTF-8');
 }
