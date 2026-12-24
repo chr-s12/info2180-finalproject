@@ -1,5 +1,5 @@
 <?php
-session_abort();
+session_start();
 require_once 'config.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -11,7 +11,7 @@ $email = trim($_POST['email'] ?? '');
 $password = $_POST['password'] ?? '';
 
 if ($email === ''|| $password === '') {
-    $_SESSION['error'] = 'Please fill in all fields.';
+    $_SESSION['login_error'] = 'Please fill in all fields.';
     header('Location: index.php');
     exit();
 }
@@ -31,7 +31,7 @@ if ($user && password_verify($password, $user['password'])) {
     exit();
 }
 
-$_SESSION['logiin_error'] = 'Invalid email or password.';
+$_SESSION['login_error'] = 'Invalid email or password.';
 header('Location: index.php');
 exit();
 
