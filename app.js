@@ -1,8 +1,7 @@
-// Fetch a PHP page and place it inside <main>, with no browser refresh
 function loadPage(url) {
     fetch(url)
         .then(function (response) {
-            if (response.redirected) {          // session ended
+            if (response.redirected) {          
                 window.location = response.url;
                 return;
             }
@@ -18,7 +17,7 @@ function loadPage(url) {
         });
 }
 
-// One listener handles every element with data-page, even ones added later
+
 document.addEventListener('click', function (event) {
     var target = event.target.closest('[data-page]');
     if (target) {
