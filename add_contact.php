@@ -8,7 +8,6 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-// 1. Read and sanitize
 $fields = ['title', 'firstname', 'lastname', 'email', 'telephone', 'company', 'type', 'assigned_to'];
 $data = [];
 foreach ($fields as $field) {
@@ -16,7 +15,6 @@ foreach ($fields as $field) {
     $data[$field] = trim(strip_tags($value));
 }
 
-// 2. Validate
 $errors = [];
 foreach ($data as $field => $value) {
     if ($value === '') {
@@ -47,13 +45,12 @@ if ($errors) {
     exit;
 }
 
-// 3. Insert with a prepared statement
 $stmt = $conn->prepare(
     'INSERT INTO contacts (title, firstname, lastname, email, telephone, company, type,
                            assigned_to, created_by, created_at, updated_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())'
 );
-// s = string, i = integer, one letter for each ?
+
 $stmt->bind_param('sssssssii',
     $data['title'], $data['firstname'], $data['lastname'], $data['email'],
     $data['telephone'], $data['company'], $data['type'],
