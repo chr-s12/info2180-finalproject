@@ -10,7 +10,7 @@
     <script src="js/new_contact.js" defer></script>
 </head>
 <body>
-    <header>🐬 Dolphin CRM</header>
+    <header>Dolphin CRM</header>
     <nav>
         <p>Welcome, <?php echo htmlspecialchars($_SESSION['name']); ?>!</p>
         <button data-page="contacts.php">Home</button>
