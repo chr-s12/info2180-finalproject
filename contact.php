@@ -26,36 +26,72 @@ if (!$contact) {
     die('Contact not found.');
 }
 
+//Notes section
+$noteStmt = $pdo->prepare("
+    SELECT n.comment, n.created_at,
+           CONCAT(u.firstname, ' ', u.lastname) AS author
+    FROM notes n
+    LEFT JOIN users u ON n.created_by = u.id
+    WHERE n.contact_id = :id
+    ORDER BY n.created_at DESC
+");
+$noteStmt->execute([':id' => $id]);
+$notes = $noteStmt->fetchAll();
 
 
+
+
+//HTML to display the contact details
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
+    <link rel = "stylesheet" type = "text/css" href = "contact.css">
     <meta charset="UTF-8">
     <title>Contact Details</title>
 </head>
 
-
-
 <body>
-    
-    <h1>
-        <?= htmlspecialchars($contact['title'] . ' ' . $contact['firstname'] . ' ' . $contact['lastname']) ?>
-    </h1>
-    <p>
-        Created on <?= date('F j, Y', strtotime($contact['created_at'])) ?>
-        by <?= htmlspecialchars($contact['created_by_name']) ?><br>
-        Updated on <?= date('F j, Y', strtotime($contact['updated_at'])) ?>
-    </p>
-
-    <p>Email: <?= htmlspecialchars($contact['email']) ?></p>
-    <p>Telephone: <?= htmlspecialchars($contact['telephone']) ?></p>
-    <p>Company: <?= htmlspecialchars($contact['company']) ?></p>
-    <p>Type: <?= htmlspecialchars($contact['type']) ?></p>
-    <p>Assigned To: <?= htmlspecialchars($contact['assigned_to_name']) ?></p>
+    <div class = "contact-section">
+        <div class = "contact-profile">
+            
+        <h1>
+            <?= htmlspecialchars($contact['title'] . ' ' . $contact['firstname'] . ' ' . $contact['lastname']) ?>
+        </h1>
+        <p>
+            Created on <?= date('F j, Y', strtotime($contact['created_at'])) ?>
+            by <?= htmlspecialchars($contact['created_by_name']) ?><br>
+            Updated on <?= date('F j, Y', strtotime($contact['updated_at'])) ?>
+        </p>
 
     
+    <div class = "contact-details">
+        <p>Email: <?= htmlspecialchars($contact['email']) ?></p>
+        <p>Telephone: <?= htmlspecialchars($contact['telephone']) ?></p>
+        <p>Company: <?= htmlspecialchars($contact['company']) ?></p>
+        <p>Type: <?= htmlspecialchars($contact['type']) ?></p>
+        <p>Assigned To: <?= htmlspecialchars($contact['assigned_to_name']) ?></p>
+
+    </div>
+        </div>
+    </div>
+    
+<!-- To print notes  -->
+ <div class = "notes-section">
+    
+        <h2>Notes</h2>
+        <?php if (!$notes): ?>
+            <p>No notes yet.</p>
+        <?php endif; ?>
+        <?php foreach ($notes as $note): ?>
+            <div class = "note">
+                <strong><?= htmlspecialchars($note['author']) ?></strong>
+                <p><?= nl2br(htmlspecialchars($note['comment'])) ?></p>
+                <small><?= date('F j, Y \a\t g:ia', strtotime($note['created_at'])) ?></small>
+            </div>
+        <?php endforeach; ?>
+
+    </div>
 
 </body>
 </html>
