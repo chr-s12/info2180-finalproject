@@ -1,3 +1,7 @@
+:root {
+    font-family: Arial, sans-serif;
+}
+
 .contact-section {
     display: flex;
     flex-direction: column;
@@ -55,4 +59,42 @@
 .note small {
     font-size: 12px;
     color: #6b7280;
+}
+
+.note-form{
+    background-color: #dbdde2;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+}
+
+.note-form button{
+    align-self: flex-end;
+    color: #ffffff;
+    background-color: #5501ca;
+}
+
+.note-form label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #374151;
+}
+
+.note-form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 5px;
+    resize: vertical;
+    background-color: #ffffff;
+    resize: vertical;
+}
+
+.note-form button {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
 }

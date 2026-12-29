@@ -91,6 +91,12 @@ $notes = $noteStmt->fetchAll();
             </div>
         <?php endforeach; ?>
 
+        <form class = "note-form" method = "POST">
+            <label for = "comment">Add a note about <?= htmlspecialchars($contact['firstname'] . ' ' . $contact['lastname']) ?>:</label>
+
+            <textarea id = "comment" name = "comment" placeholder = "Enter details here" rows = "5" required></textarea> 
+            <button type = "submit">Add note</button>
+            </form>
     </div>
 
 </body>
