@@ -6,6 +6,7 @@ require 'db.php';
 
 //Temporary user for local testing
 $_SESSION['user_id'] = 1;
+$_SESSION['role'] = 'Admin';
 
 // Get the contact id from the URL and validate it
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -202,12 +203,18 @@ $notes = $noteStmt->fetchAll();
 <head>
     <!-- Font Awesome Icons -->
      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+     <!-- Stylesheet for header & footer -->
+     <link rel="stylesheet" href="layout.css">
+
+     <!-- Stylesheet for contact.php -->
     <link rel ="stylesheet" type = "text/css" href = "contact.css?v=3">
     <meta charset="UTF-8">
     <title>Contact Details</title>
 </head>
 
 <body>
+    <?php include 'header.php'; //Include header code ?>
     
     <div class = "contact-section">
 
@@ -276,6 +283,7 @@ $notes = $noteStmt->fetchAll();
             <button type = "submit">Add note</button>
             </form>
     </div>
+            <?php include 'footer.php'; //Include footer file ?>  
             <script src="contact.js?v=<?= filemtime(__DIR__ . '/contact.js') ?>"></script>
 </body>
 </html>
