@@ -152,6 +152,7 @@
 .note p {
     color: #000000;
     font-size: 14px;
+    white-space: pre-line;
 
 }
 .note strong {

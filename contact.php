@@ -1,7 +1,11 @@
 <?php
 
-
+session_start();
 require 'db.php';
+
+
+//Temporary user for local testing
+$_SESSION['user_id'] = 1;
 
 // Get the contact id from the URL and validate it
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
@@ -25,6 +29,156 @@ $contact = $stmt->fetch();
 if (!$contact) {
     die('Contact not found.');
 }
+
+
+/*Swtich type PHP*/
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+    header('Content-Type: application/json');
+
+    $action = $_POST['action'] ?? '';
+
+    if ($action === 'switch') {
+
+        $newType = $contact['type'] === 'Sales Lead'
+            ? 'Support'
+            : 'Sales Lead';
+
+        $stmt = $pdo->prepare("
+            UPDATE contacts
+            SET type = :type, updated_at = NOW()
+            WHERE id = :id
+        ");
+
+        $stmt->execute([
+            ':type' => $newType,
+            ':id' => $id
+        ]);
+
+        echo json_encode([
+            'success' => true,
+            'type' => $newType,
+            'updated_at' => date('F j, Y')
+        ]);
+
+        exit;
+    }
+
+
+    /*Assign block PHP*/
+    if ($action === 'assign') {
+
+    $userId = $_SESSION['user_id'];
+
+    $stmt = $pdo->prepare("
+        UPDATE contacts
+        SET assigned_to = :user_id, updated_at = NOW()
+        WHERE id = :id
+    ");
+
+    $stmt->execute([
+        ':user_id' => $userId,
+        ':id' => $id
+    ]);
+
+    $stmt = $pdo->prepare("
+        SELECT CONCAT(firstname, ' ', lastname) AS name
+        FROM users
+        WHERE id = :user_id
+    ");
+
+    $stmt->execute([':user_id' => $userId]);
+    $user = $stmt->fetch();
+
+    echo json_encode([
+        'success' => true,
+        'assigned_to' => $user['name'],
+        'updated_at' => date('F j, Y')
+    ]);
+
+    exit;
+}
+
+    /*Add Note PHP*/
+if ($action === 'add_note') {
+
+    $comment = trim($_POST['comment'] ?? '');
+    $userId = $_SESSION['user_id'];
+
+    if ($comment === '') {
+        echo json_encode([
+            'success' => false,
+            'message' => 'Note cannot be empty.'
+        ]);
+        exit;
+    }
+
+    $pdo->beginTransaction();
+
+    try {
+        $stmt = $pdo->prepare("
+            INSERT INTO notes (contact_id, comment, created_by, created_at)
+            VALUES (:contact_id, :comment, :user_id, NOW())
+        ");
+
+        $stmt->execute([
+            ':contact_id' => $id,
+            ':comment' => $comment,
+            ':user_id' => $userId
+        ]);
+
+        $stmt = $pdo->prepare("
+            UPDATE contacts
+            SET updated_at = NOW()
+            WHERE id = :id
+        ");
+
+        $stmt->execute([':id' => $id]);
+
+        $pdo->commit();
+
+    } catch (PDOException $e) {
+        $pdo->rollBack();
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Unable to save note.'
+        ]);
+        exit;
+    }
+
+    $stmt = $pdo->prepare("
+        SELECT CONCAT(firstname, ' ', lastname) AS name
+        FROM users
+        WHERE id = :user_id
+    ");
+
+    $stmt->execute([':user_id' => $userId]);
+    $user = $stmt->fetch();
+
+    echo json_encode([
+        'success' => true,
+        'author' => $user['name'],
+        'comment' => $comment,
+        'created_at' => date('F j, Y \a\t g:ia'),
+        'updated_at' => date('F j, Y')
+    ]);
+
+    exit;
+}
+
+
+    http_response_code(400);
+
+    echo json_encode([
+        'success' => false,
+        'message' => 'Invalid or missing action.'
+    ]);
+
+    exit;
+
+}
+
 
 //Notes section
 $noteStmt = $pdo->prepare("
@@ -70,7 +224,7 @@ $notes = $noteStmt->fetchAll();
                     <p>
                         Created on <?= date('F j, Y', strtotime($contact['created_at'])) ?>
                         by <?= htmlspecialchars($contact['created_by_name']) ?><br>
-                        Updated on <?= date('F j, Y', strtotime($contact['updated_at'])) ?>
+                        Updated on <span id = "updated-at"><?= date('F j, Y', strtotime($contact['updated_at'])) ?></span>
                     </p>
                 </div>
 
@@ -94,8 +248,8 @@ $notes = $noteStmt->fetchAll();
                 <p>Email: <?= htmlspecialchars($contact['email']) ?></p>
                 <p>Telephone: <?= htmlspecialchars($contact['telephone']) ?></p>
                 <p>Company: <?= htmlspecialchars($contact['company']) ?></p>
-                <p>Type: <?= htmlspecialchars($contact['type']) ?></p>
-                <p>Assigned To: <?= htmlspecialchars($contact['assigned_to_name']) ?></p>
+                <p>Type: <span id = "contact-type"><?= htmlspecialchars($contact['type']) ?></span></p>
+                <p>Assigned To: <span id = "assigned-to"><?= htmlspecialchars($contact['assigned_to_name']) ?></span></p>
 
             </div>
     </div>
@@ -122,6 +276,6 @@ $notes = $noteStmt->fetchAll();
             <button type = "submit">Add note</button>
             </form>
     </div>
-
+            <script src="contact.js?v=<?= filemtime(__DIR__ . '/contact.js') ?>"></script>
 </body>
 </html>
