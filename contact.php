@@ -46,34 +46,50 @@ $notes = $noteStmt->fetchAll();
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel = "stylesheet" type = "text/css" href = "contact.css">
+    <link rel ="stylesheet" type = "text/css" href = "contact.css?v=2">
     <meta charset="UTF-8">
     <title>Contact Details</title>
 </head>
 
 <body>
-    <div class = "contact-section">
-        <div class = "contact-profile">
-            
-        <h1>
-            <?= htmlspecialchars($contact['title'] . ' ' . $contact['firstname'] . ' ' . $contact['lastname']) ?>
-        </h1>
-        <p>
-            Created on <?= date('F j, Y', strtotime($contact['created_at'])) ?>
-            by <?= htmlspecialchars($contact['created_by_name']) ?><br>
-            Updated on <?= date('F j, Y', strtotime($contact['updated_at'])) ?>
-        </p>
-
     
-    <div class = "contact-details">
-        <p>Email: <?= htmlspecialchars($contact['email']) ?></p>
-        <p>Telephone: <?= htmlspecialchars($contact['telephone']) ?></p>
-        <p>Company: <?= htmlspecialchars($contact['company']) ?></p>
-        <p>Type: <?= htmlspecialchars($contact['type']) ?></p>
-        <p>Assigned To: <?= htmlspecialchars($contact['assigned_to_name']) ?></p>
+    <div class = "contact-section">
 
-    </div>
+        <div class = "contact-header">
+
+            <div class = "contact-profile">
+            
+                <h1>
+                    <?= htmlspecialchars($contact['title'] . ' ' . $contact['firstname'] . ' ' . $contact['lastname']) ?>
+                </h1>
+                <p>
+                    Created on <?= date('F j, Y', strtotime($contact['created_at'])) ?>
+                    by <?= htmlspecialchars($contact['created_by_name']) ?><br>
+                    Updated on <?= date('F j, Y', strtotime($contact['updated_at'])) ?>
+                </p>
+
+            </div>
+            <div class = "contact-actions">
+                <button type = "button" class = "assign-btn">
+                    Assign to me
+                </button>
+                
+                <button type = "button" class = "switch-btn">
+                    Switch to <?= $contact['type'] === 'Sales Lead' ? 'Support' : 'Sales Lead' ?>
+                </button>
+
+            </div>
+
         </div>
+            
+            <div class = "contact-details">
+                <p>Email: <?= htmlspecialchars($contact['email']) ?></p>
+                <p>Telephone: <?= htmlspecialchars($contact['telephone']) ?></p>
+                <p>Company: <?= htmlspecialchars($contact['company']) ?></p>
+                <p>Type: <?= htmlspecialchars($contact['type']) ?></p>
+                <p>Assigned To: <?= htmlspecialchars($contact['assigned_to_name']) ?></p>
+
+            </div>
     </div>
     
 <!-- To print notes  -->
