@@ -46,7 +46,9 @@ $notes = $noteStmt->fetchAll();
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <link rel ="stylesheet" type = "text/css" href = "contact.css?v=2">
+    <!-- Font Awesome Icons -->
+     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel ="stylesheet" type = "text/css" href = "contact.css?v=3">
     <meta charset="UTF-8">
     <title>Contact Details</title>
 </head>
@@ -58,27 +60,33 @@ $notes = $noteStmt->fetchAll();
         <div class = "contact-header">
 
             <div class = "contact-profile">
-            
-                <h1>
-                    <?= htmlspecialchars($contact['title'] . ' ' . $contact['firstname'] . ' ' . $contact['lastname']) ?>
-                </h1>
-                <p>
-                    Created on <?= date('F j, Y', strtotime($contact['created_at'])) ?>
-                    by <?= htmlspecialchars($contact['created_by_name']) ?><br>
-                    Updated on <?= date('F j, Y', strtotime($contact['updated_at'])) ?>
-                </p>
+
+                <i class="fa-solid fa-circle-user" aria-hidden="true"></i>
+                
+                <div>
+                    <h1>
+                        <?= htmlspecialchars($contact['title'] . ' ' . $contact['firstname'] . ' ' . $contact['lastname']) ?>
+                    </h1>
+                    <p>
+                        Created on <?= date('F j, Y', strtotime($contact['created_at'])) ?>
+                        by <?= htmlspecialchars($contact['created_by_name']) ?><br>
+                        Updated on <?= date('F j, Y', strtotime($contact['updated_at'])) ?>
+                    </p>
+                </div>
+
 
             </div>
             <div class = "contact-actions">
-                <button type = "button" class = "assign-btn">
+                <button type = "button" class = "assign-btn" id="assign-btn"> <i class="fa-solid fa-hand" aria-hidden="true"></i>
                     Assign to me
                 </button>
                 
-                <button type = "button" class = "switch-btn">
+                <button type = "button" class = "switch-btn" id = "switch-btn"> <i class="fa-solid fa-right-left" aria-hidden="true"></i>
                     Switch to <?= $contact['type'] === 'Sales Lead' ? 'Support' : 'Sales Lead' ?>
                 </button>
 
             </div>
+            
 
         </div>
             
@@ -95,7 +103,7 @@ $notes = $noteStmt->fetchAll();
 <!-- To print notes  -->
  <div class = "notes-section">
     
-        <h2>Notes</h2>
+        <h2> <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> Notes</h2>
         <?php if (!$notes): ?>
             <p>No notes yet.</p>
         <?php endif; ?>
